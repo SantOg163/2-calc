@@ -10,18 +10,18 @@ import (
 )
 
 func main() {
+	calculate := map[string]func([]float64) float64{
+		"avg": getAvg,
+		"sum": getSum,
+		"med": getMed,
+	}
 	operationType := inputOperationType()
 	array := inputArray()
-	result := calculate(operationType, array)
-	switch operationType {
-	case "avg":
-		fmt.Println("Среднее значение: ", result)
-	case "sum":
-		fmt.Println("Сумма значений: ", result)
-	default:
-		fmt.Println("Медиана: ", result)
-
+	fn, ok := calculate[operationType]
+	if ok {
+		fmt.Println(fn(array))
 	}
+
 }
 func inputOperationType() string {
 	operationType := ""
@@ -61,20 +61,22 @@ func inputArray() []float64 {
 	return array
 }
 
-func calculate(operationType string, array []float64) float64 {
-	if operationType == "med" {
-		sort.Float64s(array)
-		index := len(array) / 2
-		return array[index]
-	}
+func getMed(array []float64) float64 {
+	sort.Float64s(array)
+	index := len(array) / 2
+	return array[index]
+}
+
+func getSum(array []float64) float64 {
 	result := 0.0
 	for _, value := range array {
 		result += value
 	}
-	if operationType == "avg" {
-		return result / float64(len(array))
-	}
 	return result
+}
+
+func getAvg(array []float64) float64 {
+	return getSum(array) / float64(len(array))
 }
 
 // func fastSort(array []float64) []float64 {
